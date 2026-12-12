@@ -1,0 +1,113 @@
+name: Update TODO README
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/update_todo_readme.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - name: Synchronize README TODO list
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          readme = Path('README.md')
+          text = readme.read_text(encoding='utf-8')
+
+          removed = {
+              ('luffy/deepscaler/utils.py', 45),
+              ('luffy/deepscaler/utils.py', 46),
+              ('luffy/deepscaler/utils.py', 47),
+              ('luffy/deepscaler/utils.py', 48),
+              ('luffy/deepscaler/utils.py', 49),
+              ('luffy/verl/verl/protocol.py', 114),
+              ('luffy/verl/verl/protocol.py', 115),
+              ('luffy/verl/verl/protocol.py', 116),
+              ('luffy/verl/verl/protocol.py', 131),
+              ('luffy/verl/verl/protocol.py', 132),
+              ('luffy/verl/verl/protocol.py', 134),
+          }
+
+          updates = {
+              ('luffy/deepscaler/utils.py', 50): 45,
+              ('luffy/deepscaler/utils.py', 51): 46,
+              ('luffy/deepscaler/utils.py', 52): 47,
+              ('luffy/deepscaler/utils.py', 88): 107,
+              ('luffy/deepscaler/utils.py', 89): 108,
+              ('luffy/deepscaler/utils.py', 90): 109,
+              ('luffy/deepscaler/utils.py', 91): 110,
+              ('luffy/deepscaler/utils.py', 92): 111,
+              ('luffy/deepscaler/utils.py', 93): 112,
+              ('luffy/deepscaler/utils.py', 94): 113,
+              ('luffy/deepscaler/utils.py', 95): 114,
+              ('luffy/verl/verl/protocol.py', 117): 114,
+              ('luffy/verl/verl/protocol.py', 118): 115,
+              ('luffy/verl/verl/protocol.py', 133): 135,
+              ('luffy/verl/verl/protocol.py', 135): 136,
+              ('luffy/verl/verl/protocol.py', 156): 169,
+              ('luffy/verl/verl/protocol.py', 252): 265,
+              ('luffy/verl/verl/protocol.py', 338): 351,
+          }
+
+          heading = '### 📝 Complete TODO List'
+          start = text.index(heading)
+          end = text.index('## 🤝 Contributing', start)
+
+          pattern = re.compile(r'^- \[ \] \*\*(.+?):(\d+)\*\* - (.*)$')
+          entries = []
+          seen_removed = set()
+          seen_updates = set()
+
+          for line in text[start:end].splitlines():
+              match = pattern.match(line)
+              if not match:
+                  continue
+              path, old_line, description = match.group(1), int(match.group(2)), match.group(3)
+              key = (path, old_line)
+              if key in removed:
+                  seen_removed.add(key)
+                  continue
+              new_line = updates.get(key, old_line)
+              if key in updates:
+                  seen_updates.add(key)
+              entries.append((path, new_line, description))
+
+          missing_removed = removed - seen_removed
+          missing_updates = set(updates) - seen_updates
+          if missing_removed or missing_updates:
+              raise SystemExit(f'Missing entries: removed={sorted(missing_removed)} updates={sorted(missing_updates)}')
+
+          entries.sort(key=lambda item: (item[0], item[1]))
+          bullet_lines = [f'- [ ] **{path}:{line}** - {description}' for path, line, description in entries]
+
+          new_text = (
+              text[:start]
+              + heading
+              + '\n\n'
+              + '\n'.join(bullet_lines)
+              + '\n\n'
+              + text[end:]
+          )
+          readme.write_text(new_text, encoding='utf-8')
+          print(f'Updated TODO list: {len(entries)} entries')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "README already up to date"
+          else
+            git commit -m "docs: synchronize TODO list with dev code"
+            git push origin dev
+          fi
