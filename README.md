@@ -107,8 +107,8 @@ LUFFY/
 - [ ] **luffy/verl/verl/models/transformers/llama.py:88** - These transpose are quite inefficient but Flash Attention requires the layout [batch_size, sequence_length, num_heads, head_dim]. We would need to refactor the KV cache
 - [ ] **luffy/verl/verl/protocol.py:114** - Optimize memory usage during tensor reshaping
 - [ ] **luffy/verl/verl/protocol.py:115** - Add support for different tensor types and shapes
-- [ ] **luffy/verl/verl/protocol.py:135** - Optimize tensor view operations for performance
-- [ ] **luffy/verl/verl/protocol.py:136** - Add error handling for invalid batch dimensions
+- [ ] **luffy/verl/verl/protocol.py:136** - Optimize tensor view operations for performance
+- [ ] **luffy/verl/verl/protocol.py:137** - Add error handling for invalid batch dimensions
 - [ ] **luffy/verl/verl/protocol.py:169** - (zhangchi.usc1992) add consistency check
 - [ ] **luffy/verl/verl/protocol.py:265** - we can actually lift this restriction if needed
 - [ ] **luffy/verl/verl/protocol.py:351** - (zhangchi.usc1992) whether to copy
